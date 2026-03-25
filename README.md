@@ -1,143 +1,167 @@
-# Sales Performance Segmentation using K-Means
+# Segmentación de Clientes con K-Means (RFM)
 
-## Project Overview
+De Literatura a Ciencia de Datos.  
+Trabajo donde la estrategia, la creatividad y la analítica convergen.
 
-This project applies **RFM (Recency, Frequency, Monetary) analysis combined with K-Means clustering** to segment customers based on purchasing behavior.
+---
 
-The objective is to identify behavioral patterns within transactional data and classify customers into actionable business segments.
+## Descripción
 
-The analysis is built using unsupervised learning techniques applied to real retail transaction data.
+Este proyecto realiza una segmentación de clientes utilizando el enfoque RFM (Recency, Frequency, Monetary) y el algoritmo K-Means.
+
+El objetivo es identificar distintos perfiles de clientes en función de su comportamiento de compra, para apoyar estrategias de negocio como retención, fidelización y crecimiento.
 
 ---
 
 ## Dataset
+https://drive.google.com/drive/folders/1lyyw7cvpYxAelUkgN5qTJgK6R-NP_yXB?usp=sharing
 
-The project uses the **Online Retail dataset**, which contains:
+Se utilizó el dataset **Online Retail**, con información de transacciones comerciales.
 
-- 541,909 transactions
-- 8 variables
-- Customer-level purchase history
-- Time-based transactional records
+- 541,909 registros  
+- 8 variables  
+- Variables clave: InvoiceNo, InvoiceDate, CustomerID, Quantity, UnitPrice, Country  
 
-Key variables used for segmentation:
+Se detectaron:
 
-- InvoiceDate  
-- CustomerID  
-- Quantity  
-- UnitPrice  
-
-A new variable was created:
-
-- MONETARY = Quantity × UnitPrice  
+- 135,080 registros sin CustomerID (no útiles para segmentación)  
+- Valores nulos en Description (no críticos)  
+- Necesidad de filtrar valores negativos (devoluciones o errores)  
 
 ---
 
-## Methodology
+## Metodología
 
-### 1. Data Preparation
+### 1. Limpieza de datos
 
-- Removal of null CustomerID values
-- Filtering of invalid transactions
-- Creation of RFM metrics
-
----
-
-### 2. RFM Feature Engineering
-
-Three behavioral metrics were calculated:
-
-- **Recency** → Days since last purchase  
-- **Frequency** → Number of transactions per customer  
-- **Monetary** → Total spending per customer  
-
-Statistical summaries and distribution analysis were performed for each metric.
+- Eliminación de registros sin CustomerID  
+- Filtrado de Quantity y UnitPrice positivos  
+- Preparación de datos para análisis RFM  
 
 ---
 
-### 3. K-Means Clustering
+### 2. Construcción de métricas RFM
 
-K-Means was applied independently to:
+Se calcularon tres indicadores clave:
 
-- RECENCY
-- FREQUENCY
-- MONETARY
+- **Recency**: días desde la última compra  
+- **Frequency**: número de compras por cliente  
+- **Monetary**: gasto total por cliente  
 
-The optimal number of clusters was evaluated using the **Elbow Method**.
+Ejemplo:
 
-Final selection: **4 clusters per metric**
-
-Clusters were reordered for interpretability.
-
----
-
-### 4. Segmentation Score
-
-A composite segmentation score was created:
-
-SCORE = RECENCY_CLUSTER + FREQUENCY_CLUSTER + MONETARY_CLUSTER
-
-Customers were classified into:
-
-- Low-Value
-- Average
-- Potential
-- High-Value
+- Recency promedio: ~91 días  
+- Frequency promedio: ~5 compras  
+- Monetary promedio: ~$1,898  
 
 ---
 
-## Results Summary
+### 3. Análisis exploratorio
 
-- Majority of customers fall into the **Average** segment (~72%)
-- Around 26% are categorized as **Low-Value**
-- Very small proportion represent **High-Value customers**
-
-The clustering reveals:
-
-- Clear separation between high and low spending groups
-- Strong inverse relationship between Recency and Monetary
-- High-frequency customers tend to have higher spending levels
+- Distribución de Recency: la mayoría de clientes compró recientemente  
+- Distribución de Frequency: la mayoría compra pocas veces  
+- Distribución de Monetary: altamente sesgada (pocos clientes gastan mucho)  
 
 ---
 
-## Business Interpretation
+### 4. Modelado con K-Means
 
-**Low-Value**
-- Inactive customers with low spending
-- Reactivation campaigns recommended
+- Aplicación de K-Means con **4 clusters**  
+- Uso del método del codo (Elbow Method) para validación  
+- Clustering independiente para:
+  - Recency  
+  - Frequency  
+  - Monetary  
 
-**Average**
-- Active but moderate spenders
-- Opportunity for upselling and frequency incentives
-
-**Potential**
-- Recent customers with growing spending patterns
-- Loyalty and personalized offers recommended
-
-**High-Value**
-- High frequency and high spending
-- VIP retention programs suggested
+Los clusters se ordenaron para mantener coherencia interpretativa.
 
 ---
 
-## Visualizations
+### 5. Score de segmentación
 
-The analysis includes:
+Se construyó un score combinando:
+SCORE = Recency_cluster + Frequency_cluster + Monetary_cluster
 
-- Distribution histograms for RFM metrics
-- Elbow curve validation
-- Scatter plots:
-  - Monetary vs Recency by segment
-  - Monetary vs Frequency by segment
+
+Con base en este score, se definieron segmentos:
+
+- Low-Value  
+- Average  
+- Potential  
+- High-Value  
+
+---
+
+## Resultados
+
+Distribución de clientes:
+
+- Average: ~72%  
+- Low-Value: ~26%  
+- Potential: ~1.1%  
+- High-Value: ~0.18%  
 
 ---
 
-## Technologies Used
+## Interpretación de negocio
 
-- Python
-- Pandas
-- NumPy
-- Seaborn
-- Matplotlib
-- Scikit-learn (KMeans)
+### Low-Value
+- Baja frecuencia, bajo gasto, alta recencia  
+- Clientes inactivos  
+- Estrategia: reactivación o depuración  
+
+### Average
+- Comportamiento intermedio  
+- Estrategia: incentivar mayor frecuencia y gasto  
+
+### Potential
+- Clientes recientes con buen gasto  
+- Estrategia: fidelización y crecimiento  
+
+### High-Value
+- Alta frecuencia y alto gasto  
+- Clientes más valiosos  
+- Estrategia: retención, programas VIP  
 
 ---
+
+## Hallazgos clave
+
+- Existe relación inversa entre recencia y gasto  
+- Clientes frecuentes tienden a gastar más  
+- Pocos clientes generan gran parte de los ingresos  
+- La segmentación RFM permite diferenciar claramente perfiles de valor  
+
+---
+
+## Visualizaciones
+
+- Histogramas de Recency, Frequency y Monetary  
+- Gráficos de dispersión:
+  - Monetary vs Recency  
+  - Monetary vs Frequency  
+
+---
+
+## Tecnologías utilizadas
+
+- Python (Pandas, NumPy, Scikit-learn)  
+- Visualización (Matplotlib, Seaborn)  
+
+---
+
+## Contenido del proyecto
+
+En este repositorio encontrarás:
+
+- Notebook principal con todo el análisis  
+- Visualizaciones de distribución y segmentación  
+- Implementación de K-Means  
+- Resultados de segmentación  
+
+---
+
+## Autor
+
+Emmanuel Mata  
+📩 emmanuelmata111@gmail.com
